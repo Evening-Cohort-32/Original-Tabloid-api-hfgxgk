@@ -11,6 +11,7 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
     private readonly IConfiguration _configuration;
 
     public DbSet<UserProfile> UserProfiles { get; set; }
+    public DbSet<Post> Posts { get; set; }
     public DbSet<Comment> Comments { get; set; }
 
     public TabloidDbContext(DbContextOptions<TabloidDbContext> context, IConfiguration config) : base(context)
@@ -173,6 +174,39 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 CreateDateTime = new DateTime(2022, 10, 18),
                 ImageLocation = "https://robohash.org/hicnihilipsa.png?size=150x150&set=set1",
                 IdentityUserId = "d224a03d-bf0c-4a05-b728-e3521e45d74d",
+            }
+        });
+        modelBuilder.Entity<Post>().HasData(new Post[]
+        {
+            new Post
+            {
+                Id = 1,
+                Title = "A Native Hill",
+                Content = "All waters are one. This is a reach of the sea, flung like a net over the hill, and now drawn back to the sea.",
+                CategoryId = 0,
+                PublicationDate = new DateTime(2024, 12, 1),
+                AuthorUserId = 6,
+                Approved = true
+            },
+            new Post
+            {
+                Id = 2,
+                Title = "The Story of Tomoda and Matsunaga",
+                Content = "Even the sharpness in his eyes that I had noticed in his photograph now looked like a symptom of his illness. They were the eyes of a brooding misanthrope or a man haunted by obsessive thoughts. Nothing in his appearance reminded me of Tomoda.",
+                CategoryId = 0,
+                PublicationDate = new DateTime(2025, 1, 16),
+                AuthorUserId = 3,
+                Approved = true
+            },
+            new Post
+            {
+                Id = 3,
+                Title = "Behind the Prison",
+                Content = "Such precepts are too cruel, too cold. Rather than bow before them, how often have I cried out in anguish, wishing that I and the precepts could be united in a perfect, warm embrace!",
+                CategoryId = 0,
+                PublicationDate = new DateTime (2026, 5, 29),
+                AuthorUserId = 5,
+                Approved = false
             }
         });
     }

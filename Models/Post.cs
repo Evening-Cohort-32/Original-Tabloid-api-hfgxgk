@@ -1,0 +1,23 @@
+using Microsoft.AspNetCore.Components.Web;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Tabloid.Models;
+
+public class Post
+{
+    public int Id { get; set; }
+    [Required]
+    public string Title { get; set; }
+    public string? HeaderImage { get; set; }
+    [Required]
+    public string Content { get; set; }
+    [Required]
+    [ForeignKey("CategoryId")]
+    public int CategoryId { get; set; }
+    public DateTime? PublicationDate { get; set; }
+    [Required]
+    [ForeignKey("AuthorUserId")]
+    public int AuthorUserId { get; set; }
+    public bool? Approved { get; set; }
+}
