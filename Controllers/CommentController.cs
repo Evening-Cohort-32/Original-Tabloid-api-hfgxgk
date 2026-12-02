@@ -1,0 +1,37 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using System.Text;
+using Tabloid.Models;
+using Tabloid.Models.DTOs;
+using Tabloid.Data;
+
+namespace Tabloid.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+
+public class CommentController : ControllerBase
+{
+    private TabloidDbContext _dbContext;
+
+    public CommentController(TabloidDbContext context)
+    {
+        _dbContext = context;
+    }
+
+    [HttpPost]
+    [Authorize]
+    public IActionResult CreateComment(Comment comment)
+    {
+        comment.CreationDate = DateTime.Now;
+        _dbContext.Comments.Add(comment);
+        _dbContext.SaveChanges();
+
+        return Created($"/api/comments/{comment.Id}", comment);
+    }
+
+}
