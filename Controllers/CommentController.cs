@@ -24,7 +24,7 @@ public class CommentController : ControllerBase
     }
 
     [HttpPost]
-    // [Authorize]
+    [Authorize]
     public IActionResult CreateComment(Comment comment)
     {
         comment.CreationDate = DateTime.Now;
@@ -51,17 +51,33 @@ public class CommentController : ControllerBase
     }
 
     [HttpGet("{id}")]
-    // [Authorize]
+    [Authorize]
     public IActionResult GetAPostsComments(int id)
     {
-        Post post = _dbContext.Posts.SingleOrDefault(p=> p.Id == id);
-        if(post == null)
+        Post post = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
+        if (post == null)
         {
             return NotFound();
         }
 
         return Ok(_dbContext.Comments
-        .Where(c=> c.PostId == post.Id)
+        .Where(c => c.PostId == post.Id)
         );
+    }
+
+    [HttpPut("{id}")]
+    [Authorize]
+    public IActionResult EditComment(int id, Comment comment)
+    {
+        Comment commentToEdit = _dbContext.Comments.SingleOrDefault(c => c.Id == id);
+        if (commentToEdit == null)
+        {
+            return NotFound();
+        }
+
+        commentToEdit.Subject = comment.Subject;
+        commentToEdit.Content = comment.Content;
+        _dbContext.SaveChanges();
+        return NoContent();
     }
 }
