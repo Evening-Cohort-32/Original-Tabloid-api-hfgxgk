@@ -11,6 +11,7 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
     private readonly IConfiguration _configuration;
 
     public DbSet<UserProfile> UserProfiles { get; set; }
+    public DbSet<Comment> Comments { get; set; }
     public DbSet<Post> Posts { get; set; }
 
 
