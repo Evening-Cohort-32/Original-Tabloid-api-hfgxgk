@@ -5,12 +5,13 @@ using Tabloid.Models;
 using Microsoft.AspNetCore.Identity;
 
 namespace Tabloid.Data;
+
 public class TabloidDbContext : IdentityDbContext<IdentityUser>
 {
     private readonly IConfiguration _configuration;
 
     public DbSet<UserProfile> UserProfiles { get; set; }
-
+    public DbSet<Comment> Comments { get; set; }
 
     public TabloidDbContext(DbContextOptions<TabloidDbContext> context, IConfiguration config) : base(context)
     {
