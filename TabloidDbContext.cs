@@ -209,5 +209,26 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 Approved = false
             }
         });
+        modelBuilder.Entity<Comment>().HasData(new Comment[]
+        {
+            new Comment
+            {
+                Id = 1,
+                Subject = "Thats a lot of words...",
+                Content = "Too bad im not readin em",
+                AuthorUserId = 1,
+                CreationDate = new DateTime(2026,12,01),
+                PostId= 1
+            },
+            new Comment
+            {
+                Id = 2,
+                Subject = "Look at this Photograph",
+                Content = "Every time it makes me laugh",
+                AuthorUserId = 2,
+                CreationDate = new DateTime(2026,12,01),
+                PostId= 1
+            }
+        });
     }
 }
