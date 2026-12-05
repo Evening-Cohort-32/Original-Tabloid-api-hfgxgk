@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Tabloid.Models;
 using Microsoft.AspNetCore.Identity;
-
+using Context = Microsoft.EntityFrameworkCore.DbContext;
+using Category = Tabloid.Models.Category;
 namespace Tabloid.Data;
 
 public class TabloidDbContext : IdentityDbContext<IdentityUser>
@@ -11,9 +12,11 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
     private readonly IConfiguration _configuration;
 
     public DbSet<UserProfile> UserProfiles { get; set; }
-    public DbSet<Comment> Comments { get; set; }
+<<<<<<<<< Temporary merge branch 1
     public DbSet<Post> Posts { get; set; }
-
+    public DbSet<Comment> Comments { get; set; }
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Tag> Tags { get; set; }
 
     public TabloidDbContext(DbContextOptions<TabloidDbContext> context, IConfiguration config) : base(context)
     {
@@ -208,6 +211,27 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 PublicationDate = new DateTime (2026, 5, 29),
                 AuthorUserId = 5,
                 Approved = false
+            }
+        });
+        modelBuilder.Entity<Comment>().HasData(new Comment[]
+        {
+            new Comment
+            {
+                Id = 1,
+                Subject = "Thats a lot of words...",
+                Content = "Too bad im not readin em",
+                AuthorUserId = 1,
+                CreationDate = new DateTime(2026,12,01),
+                PostId= 1
+            },
+            new Comment
+            {
+                Id = 2,
+                Subject = "Look at this Photograph",
+                Content = "Every time it makes me laugh",
+                AuthorUserId = 2,
+                CreationDate = new DateTime(2026,12,01),
+                PostId= 1
             }
         });
     }
