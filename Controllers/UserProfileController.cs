@@ -19,7 +19,7 @@ public class UserProfileController : ControllerBase
     }
 
     [HttpGet]
-
+    [Authorize(Roles = "Admin")]
     public IActionResult GetUserProfiles()
     {
         string AdminId = _dbContext.Roles
