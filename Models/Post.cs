@@ -16,6 +16,7 @@ public class Post
     [Required]
     [ForeignKey("CategoryId")]
     public int CategoryId { get; set; }
+    public Category Category { get; set; }
     public DateTime? PublicationDate { get; set; }
     [Required]
     public int AuthorUserId { get; set; }

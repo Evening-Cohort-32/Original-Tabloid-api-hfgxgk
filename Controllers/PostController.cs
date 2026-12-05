@@ -33,4 +33,43 @@ public class PostController : ControllerBase
         .OrderByDescending(p => p.PublicationDate)
         .ToList());
     }
+
+    [HttpGet("{id}")]
+    // [Authorize]
+    public IActionResult GetPostById(int id)
+    {
+        Post postToReturn = _dbContext.Posts
+        .Include(p => p.AuthorUser)
+            .ThenInclude(au => au.IdentityUser)
+        .Include(p => p.Category)
+        .SingleOrDefault(p => p.Id == id);
+
+        if (postToReturn == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new Post
+        {
+            Id = postToReturn.Id,
+            Title = postToReturn.Title,
+            HeaderImage = postToReturn.HeaderImage,
+            Content = postToReturn.Content,
+            CategoryId = postToReturn.CategoryId,
+            Category = postToReturn.Category,
+            PublicationDate = postToReturn.PublicationDate,
+            AuthorUserId = postToReturn.AuthorUserId,
+            AuthorUser = new UserProfile
+            {
+                Id = postToReturn.AuthorUser.Id,
+                FirstName = postToReturn.AuthorUser.FirstName,
+                LastName = postToReturn.AuthorUser.LastName,
+                CreateDateTime = postToReturn.AuthorUser.CreateDateTime,
+                ImageLocation = postToReturn.AuthorUser.ImageLocation,
+                IdentityUserId = postToReturn.AuthorUser.IdentityUserId,
+                UserName = postToReturn.AuthorUser.IdentityUser.UserName
+            },
+            Approved = postToReturn.Approved
+        });
+    }
 }
