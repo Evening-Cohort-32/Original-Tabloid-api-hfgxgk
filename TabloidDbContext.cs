@@ -186,27 +186,29 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 Id = 1,
                 Title = "A Native Hill",
                 Content = "All waters are one. This is a reach of the sea, flung like a net over the hill, and now drawn back to the sea.",
-                CategoryId = 0,
+                CategoryId = 1,
                 PublicationDate = new DateTime(2024, 12, 1),
                 AuthorUserId = 6,
-                Approved = true
+                Approved = true,
+                HeaderImage="https://images.unsplash.com/photo-1760017346204-0dc0640b2181?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
             },
             new Post
             {
                 Id = 2,
                 Title = "The Story of Tomoda and Matsunaga",
                 Content = "Even the sharpness in his eyes that I had noticed in his photograph now looked like a symptom of his illness. They were the eyes of a brooding misanthrope or a man haunted by obsessive thoughts. Nothing in his appearance reminded me of Tomoda.",
-                CategoryId = 0,
+                CategoryId = 1,
                 PublicationDate = new DateTime(2025, 1, 16),
                 AuthorUserId = 3,
-                Approved = true
+                Approved = true,
+                HeaderImage = "https://img.bgstatic.com/multiLang/web/605120c4719cc92a226e9ac6f3049631.jpg"
             },
             new Post
             {
                 Id = 3,
                 Title = "Behind the Prison",
                 Content = "Such precepts are too cruel, too cold. Rather than bow before them, how often have I cried out in anguish, wishing that I and the precepts could be united in a perfect, warm embrace!",
-                CategoryId = 0,
+                CategoryId = 1,
                 PublicationDate = new DateTime (2026, 5, 29),
                 AuthorUserId = 5,
                 Approved = false
@@ -231,6 +233,20 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 AuthorUserId = 2,
                 CreationDate = new DateTime(2026,12,01),
                 PostId= 1
+            }
+        });
+
+        modelBuilder.Entity<Category>().HasData(new Category[]
+        {
+           new Category
+           {
+               Id = 1,
+               Name = "Quote"
+           },
+           new Category
+            {
+                Id = 2,
+                Name = "Ted Talk"
             }
         });
     }
