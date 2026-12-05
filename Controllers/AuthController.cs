@@ -40,6 +40,10 @@ public class AuthController : ControllerBase
             string password = creds.Substring(separator + 1);
 
             var user = _dbContext.Users.Where(u => u.Email == email).FirstOrDefault();
+            if (user == null)
+            {
+                return Unauthorized();
+            }
             var userRoles = _dbContext.UserRoles.Where(ur => ur.UserId == user.Id).ToList();
             var hasher = new PasswordHasher<IdentityUser>();
             var result = hasher.VerifyHashedPassword(user, user.PasswordHash, password);
