@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 
 
-namespace Tabloid.DTOs;
+namespace Tabloid.Models.DTOs;
 
 public class PostDTO
 {

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.AspNetCore.SignalR;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -17,7 +18,7 @@ public class Post
     public int CategoryId { get; set; }
     public DateTime? PublicationDate { get; set; }
     [Required]
-    [ForeignKey("AuthorUserId")]
     public int AuthorUserId { get; set; }
+    public UserProfile AuthorUser { get; set; }
     public bool? Approved { get; set; }
 }
