@@ -27,6 +27,7 @@ public class PostController : ControllerBase
     public IActionResult GetAllPosts()
     {
         return Ok(_dbContext.Posts
+        .Include(p => p.AuthorUser)
         .Where(p => p.Approved == true)
         .Where(p => p.PublicationDate < DateTime.Now)
         .OrderByDescending(p => p.PublicationDate)
