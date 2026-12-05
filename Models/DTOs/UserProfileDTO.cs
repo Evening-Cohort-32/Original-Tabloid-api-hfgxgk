@@ -23,6 +23,7 @@ public class UserProfileDTO
 
     public List<string> Roles { get; set; }
     public string IdentityUserId { get; set; }
+    public bool IsAdmin { get; set; }
 
     public string FullName
     {
