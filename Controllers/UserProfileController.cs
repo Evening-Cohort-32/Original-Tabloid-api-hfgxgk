@@ -4,6 +4,7 @@ using Tabloid.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography.X509Certificates;
+using Tabloid.Models;
 
 namespace Tabloid.Controllers;
 
@@ -41,4 +42,43 @@ public class UserProfileController : ControllerBase
         })
         .ToList());
     }
-}
+
+
+    [HttpGet("{id}")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult GetUserById(int id)
+    {
+
+        string AdminId = _dbContext.Roles
+        .Where(r => r.Name == "Admin")
+        .Select(r => r.Id)
+        .SingleOrDefault();
+
+        UserProfileDTO userProfileDTO = _dbContext
+        .UserProfiles
+        .Include(up => up.IdentityUser)
+        .Select(up => new UserProfileDTO
+        {
+            Id = up.Id,
+            FirstName = up.FirstName,
+            LastName = up.LastName,
+            UserName = up.IdentityUser.UserName,
+            IdentityUserId = up.IdentityUser.Id,
+            Email = up.IdentityUser.Email,
+            ImageLocation = up.ImageLocation,
+            CreateDateTime = up.CreateDateTime,
+            IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == up.IdentityUserId && ur.RoleId == AdminId)
+
+
+        })
+        .SingleOrDefault(up => up.Id == id);
+
+        if (userProfileDTO == null)
+        {
+            return BadRequest("Valid user id required.");
+        }
+
+        return Ok(userProfileDTO);
+
+    }
+};
