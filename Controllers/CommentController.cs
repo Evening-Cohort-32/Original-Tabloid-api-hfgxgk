@@ -8,6 +8,7 @@ using System.Text;
 using Tabloid.Models;
 using Tabloid.Models.DTOs;
 using Tabloid.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Tabloid.Controllers;
 
@@ -24,7 +25,7 @@ public class CommentController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
+    // [Authorize]
     public IActionResult CreateComment(Comment comment)
     {
         comment.CreationDate = DateTime.Now;
@@ -59,9 +60,30 @@ public class CommentController : ControllerBase
         {
             return NotFound();
         }
-
-        return Ok(_dbContext.Comments
+        return Ok(
+            _dbContext.Comments
+        .Include(c => c.AuthorUser)
+        .ThenInclude(au => au.IdentityUser)
         .Where(c => c.PostId == post.Id)
+        .OrderByDescending(c=> c.CreationDate)
+        .Select(c=> new Comment
+        {
+            Id = c.Id,
+            Subject = c.Subject,
+            Content = c.Content,
+            CreationDate=c.CreationDate,
+            AuthorUserId = c.AuthorUserId,
+            AuthorUser = new UserProfile
+            {
+                Id = c.AuthorUser.Id,
+                FirstName = c.AuthorUser.FirstName,
+                LastName = c.AuthorUser.LastName,
+                CreateDateTime = c.AuthorUser.CreateDateTime,
+                ImageLocation = c.AuthorUser.ImageLocation,
+                IdentityUserId = c.AuthorUser.IdentityUserId,
+                UserName = c.AuthorUser.IdentityUser.UserName
+            }
+        }).ToList()
         );
     }
 
