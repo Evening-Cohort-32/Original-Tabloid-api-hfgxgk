@@ -41,6 +41,15 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Post>()
+            .HasMany(post => post.Tags)
+            .WithMany()
+            .UsingEntity<Dictionary<string, object>>(
+                "PostTag",
+                tag => tag.HasOne<Tag>().WithMany().HasForeignKey("TagId"),
+                post => post.HasOne<Post>().WithMany().HasForeignKey("PostId"),
+                join => join.HasKey("PostId", "TagId"));
+
         modelBuilder.Entity<IdentityRole>().HasData(new IdentityRole
         {
             Id = "c3aaeb97-d2ba-4a53-a521-4eea61e59b35",
