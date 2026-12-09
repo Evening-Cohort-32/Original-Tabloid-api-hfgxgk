@@ -166,7 +166,7 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 FirstName = "Bob",
                 LastName = "Williams",
                 CreateDateTime = new DateTime(2023, 5, 15),
-                ImageLocation = "https://robohash.org/quiundedignissimos.png?size=150x150&set=set1",
+                ImageLocation = null,
                 IdentityUserId = "9ce89d88-75da-4a80-9b0d-3fe58582b8e2",
             },
             new UserProfile
