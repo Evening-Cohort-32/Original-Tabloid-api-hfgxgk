@@ -25,7 +25,7 @@ public class CommentController : ControllerBase
     }
 
     [HttpPost]
-    // [Authorize]
+    [Authorize]
     public IActionResult CreateComment(Comment comment)
     {
         string identityUserId = User.FindFirstValue
