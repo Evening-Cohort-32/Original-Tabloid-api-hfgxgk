@@ -75,6 +75,41 @@ public class PostController : ControllerBase
         });
     }
 
+    [HttpPost("{id}/tags")]
+    public IActionResult AddTags(int id, AddPostTagsRequest request)
+    {
+        var post = _dbContext.Posts
+            .Include(p => p.Tags)
+            .SingleOrDefault(p => p.Id == id);
+
+        if (post == null)
+        {
+            return NotFound();
+        }
+
+        var requestedTagIds = request.TagIds.Distinct().ToList();
+        var tags = _dbContext.Tags
+            .Where(tag => requestedTagIds.Contains(tag.Id))
+            .ToList();
+
+        if (tags.Count != requestedTagIds.Count)
+        {
+            return BadRequest("All tag IDs must exist.");
+        }
+
+        var associatedTagIds = post.Tags.Select(tag => tag.Id).ToHashSet();
+        foreach (var tag in tags.Where(tag => !associatedTagIds.Contains(tag.Id)))
+        {
+            post.Tags.Add(tag);
+        }
+
+        _dbContext.SaveChanges();
+
+        return Ok(post.Tags
+            .Select(tag => new TagResponse(tag.Id, tag.Name))
+            .ToList());
+    }
+
     [HttpDelete("{id}/tags")]
     public IActionResult RemoveTags(int id, RemovePostTagsRequest request)
     {
