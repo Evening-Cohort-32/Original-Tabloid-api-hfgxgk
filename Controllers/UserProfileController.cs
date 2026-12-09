@@ -38,7 +38,8 @@ public class UserProfileController : ControllerBase
             LastName = up.LastName,
             UserName = up.IdentityUser.UserName,
             IdentityUserId = up.IdentityUser.Id,
-            IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == up.IdentityUserId && ur.RoleId == AdminId)
+            IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == up.IdentityUserId && ur.RoleId == AdminId),
+            IsActive = up.IsActive
         })
         .ToList());
     }
@@ -67,7 +68,8 @@ public class UserProfileController : ControllerBase
             Email = up.IdentityUser.Email,
             ImageLocation = up.ImageLocation,
             CreateDateTime = up.CreateDateTime,
-            IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == up.IdentityUserId && ur.RoleId == AdminId)
+            IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == up.IdentityUserId && ur.RoleId == AdminId),
+            IsActive = up.IsActive
 
 
         })
@@ -80,5 +82,25 @@ public class UserProfileController : ControllerBase
 
         return Ok(userProfileDTO);
 
+    }
+
+    [HttpPut("{id}/Deactivate")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult DeactivateUserProfile(int id)
+    {
+        UserProfile userProfileToUpdate = _dbContext
+        .UserProfiles
+        .SingleOrDefault(up => up.Id == id);
+
+        if (userProfileToUpdate == null)
+        {
+            return NotFound();
+        }
+
+        userProfileToUpdate.IsActive = false;
+
+        _dbContext.SaveChanges();
+
+        return NoContent();
     }
 };

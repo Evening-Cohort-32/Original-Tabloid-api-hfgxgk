@@ -40,7 +40,10 @@ public class AuthController : ControllerBase
             string password = creds.Substring(separator + 1);
 
             var user = _dbContext.Users.Where(u => u.Email == email).FirstOrDefault();
-            if (user == null)
+            UserProfile userProfile = _dbContext
+            .UserProfiles
+            .FirstOrDefault(up => up.IdentityUserId == user.Id);
+            if (user == null || userProfile.IsActive == false)
             {
                 return Unauthorized();
             }

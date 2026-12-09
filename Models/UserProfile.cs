@@ -45,5 +45,5 @@ public class UserProfile
             return $"{FirstName} {LastName}";
         }
     }
-    public Boolean Active { get; set; }
+    public bool IsActive { get; set; }
 }
