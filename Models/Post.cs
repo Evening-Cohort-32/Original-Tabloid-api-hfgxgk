@@ -22,4 +22,5 @@ public class Post
     public int AuthorUserId { get; set; }
     public UserProfile AuthorUser { get; set; }
     public bool? Approved { get; set; }
+    public ICollection<Tag> Tags { get; set; } = new List<Tag>();
 }

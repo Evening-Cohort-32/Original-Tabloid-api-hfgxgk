@@ -474,6 +474,11 @@ $RECYCLE.BIN/
 *.msp
 
 migrations/
+!Migrations/
+Migrations/*
+!Migrations/20261209005013_AddPostTags.cs
+!Migrations/20261209005013_AddPostTags.Designer.cs
+!Migrations/TabloidDbContextModelSnapshot.cs
 
 # Windows shortcuts
 *.lnk
