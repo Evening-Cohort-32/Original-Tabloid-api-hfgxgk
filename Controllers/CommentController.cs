@@ -28,6 +28,12 @@ public class CommentController : ControllerBase
     // [Authorize]
     public IActionResult CreateComment(Comment comment)
     {
+        string identityUserId = User.FindFirstValue
+        (ClaimTypes.NameIdentifier);
+        UserProfile initiatingEmployee = _dbContext.
+        UserProfiles.SingleOrDefault(up=> up.IdentityUserId == identityUserId);
+
+        comment.AuthorUserId= initiatingEmployee.Id;
         comment.CreationDate = DateTime.Now;
         _dbContext.Comments.Add(comment);
         _dbContext.SaveChanges();
