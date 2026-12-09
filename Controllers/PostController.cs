@@ -42,6 +42,7 @@ public class PostController : ControllerBase
         .Include(p => p.AuthorUser)
             .ThenInclude(au => au.IdentityUser)
         .Include(p => p.Category)
+        .Include(p => p.Tags)
         .SingleOrDefault(p => p.Id == id);
 
         if (postToReturn == null)
@@ -57,6 +58,7 @@ public class PostController : ControllerBase
             Content = postToReturn.Content,
             CategoryId = postToReturn.CategoryId,
             Category = postToReturn.Category,
+            Tags = postToReturn.Tags,
             PublicationDate = postToReturn.PublicationDate,
             AuthorUserId = postToReturn.AuthorUserId,
             AuthorUser = new UserProfile
@@ -71,5 +73,31 @@ public class PostController : ControllerBase
             },
             Approved = postToReturn.Approved
         });
+    }
+
+    [HttpDelete("{id}/tags")]
+    public IActionResult RemoveTags(int id, RemovePostTagsRequest request)
+    {
+        var post = _dbContext.Posts
+            .Include(p => p.Tags)
+            .SingleOrDefault(p => p.Id == id);
+
+        if (post == null)
+        {
+            return NotFound();
+        }
+
+        var tagsToRemove = post.Tags
+            .Where(tag => request.TagIds.Contains(tag.Id))
+            .ToList();
+
+        foreach (var tag in tagsToRemove)
+        {
+            post.Tags.Remove(tag);
+        }
+
+        _dbContext.SaveChanges();
+
+        return NoContent();
     }
 }
