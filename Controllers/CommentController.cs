@@ -31,9 +31,9 @@ public class CommentController : ControllerBase
         string identityUserId = User.FindFirstValue
         (ClaimTypes.NameIdentifier);
         UserProfile initiatingEmployee = _dbContext.
-        UserProfiles.SingleOrDefault(up=> up.IdentityUserId == identityUserId);
+        UserProfiles.SingleOrDefault(up => up.IdentityUserId == identityUserId);
 
-        comment.AuthorUserId= initiatingEmployee.Id;
+        comment.AuthorUserId = initiatingEmployee.Id;
         comment.CreationDate = DateTime.Now;
         _dbContext.Comments.Add(comment);
         _dbContext.SaveChanges();
@@ -71,13 +71,14 @@ public class CommentController : ControllerBase
         .Include(c => c.AuthorUser)
         .ThenInclude(au => au.IdentityUser)
         .Where(c => c.PostId == post.Id)
-        .OrderByDescending(c=> c.CreationDate)
-        .Select(c=> new Comment
+        .OrderByDescending(c => c.CreationDate)
+        .Select(c => new Comment
         {
             Id = c.Id,
             Subject = c.Subject,
             Content = c.Content,
-            CreationDate=c.CreationDate,
+            CreationDate = c.CreationDate,
+            PostId = c.PostId,
             AuthorUserId = c.AuthorUserId,
             AuthorUser = new UserProfile
             {
