@@ -3,14 +3,19 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Tabloid.Models;
 using Microsoft.AspNetCore.Identity;
-
+using Context = Microsoft.EntityFrameworkCore.DbContext;
+using Category = Tabloid.Models.Category;
 namespace Tabloid.Data;
+
 public class TabloidDbContext : IdentityDbContext<IdentityUser>
 {
     private readonly IConfiguration _configuration;
 
     public DbSet<UserProfile> UserProfiles { get; set; }
-
+    public DbSet<Post> Posts { get; set; }
+    public DbSet<Comment> Comments { get; set; }
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Tag> Tags { get; set; }
 
     public TabloidDbContext(DbContextOptions<TabloidDbContext> context, IConfiguration config) : base(context)
     {
@@ -35,6 +40,15 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Post>()
+            .HasMany(post => post.Tags)
+            .WithMany()
+            .UsingEntity<Dictionary<string, object>>(
+                "PostTag",
+                tag => tag.HasOne<Tag>().WithMany().HasForeignKey("TagId"),
+                post => post.HasOne<Post>().WithMany().HasForeignKey("PostId"),
+                join => join.HasKey("PostId", "TagId"));
 
         modelBuilder.Entity<IdentityRole>().HasData(new IdentityRole
         {
@@ -126,7 +140,8 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 FirstName = "Admina",
                 LastName = "Strator",
                 ImageLocation = "https://robohash.org/numquamutut.png?size=150x150&set=set1",
-                CreateDateTime = new DateTime(2022, 1, 25)
+                CreateDateTime = new DateTime(2022, 1, 25),
+                IsActive = true,
             },
              new UserProfile
             {
@@ -136,6 +151,7 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 CreateDateTime = new DateTime(2023, 2, 2),
                 ImageLocation = "https://robohash.org/nisiautemet.png?size=150x150&set=set1",
                 IdentityUserId = "d8d76512-74f1-43bb-b1fd-87d3a8aa36df",
+                IsActive = true,
             },
             new UserProfile
             {
@@ -145,6 +161,7 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 CreateDateTime = new DateTime(2022, 3, 15),
                 ImageLocation = "https://robohash.org/molestiaemagnamet.png?size=150x150&set=set1",
                 IdentityUserId = "a7d21fac-3b21-454a-a747-075f072d0cf3",
+                IsActive = true,
             },
             new UserProfile
             {
@@ -154,6 +171,7 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 CreateDateTime = new DateTime(2023, 6, 10),
                 ImageLocation = "https://robohash.org/deseruntutipsum.png?size=150x150&set=set1",
                 IdentityUserId = "c806cfae-bda9-47c5-8473-dd52fd056a9b",
+                IsActive = true,
             },
             new UserProfile
             {
@@ -161,8 +179,9 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 FirstName = "Bob",
                 LastName = "Williams",
                 CreateDateTime = new DateTime(2023, 5, 15),
-                ImageLocation = "https://robohash.org/quiundedignissimos.png?size=150x150&set=set1",
+                ImageLocation = null,
                 IdentityUserId = "9ce89d88-75da-4a80-9b0d-3fe58582b8e2",
+                IsActive = false,
             },
             new UserProfile
             {
@@ -172,6 +191,77 @@ public class TabloidDbContext : IdentityDbContext<IdentityUser>
                 CreateDateTime = new DateTime(2022, 10, 18),
                 ImageLocation = "https://robohash.org/hicnihilipsa.png?size=150x150&set=set1",
                 IdentityUserId = "d224a03d-bf0c-4a05-b728-e3521e45d74d",
+                IsActive = true,
+            }
+        });
+        modelBuilder.Entity<Post>().HasData(new Post[]
+        {
+            new Post
+            {
+                Id = 1,
+                Title = "A Native Hill",
+                Content = "All waters are one. This is a reach of the sea, flung like a net over the hill, and now drawn back to the sea.",
+                CategoryId = 1,
+                PublicationDate = new DateTime(2024, 12, 1),
+                AuthorUserId = 6,
+                Approved = true,
+                HeaderImage="https://images.unsplash.com/photo-1760017346204-0dc0640b2181?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+            },
+            new Post
+            {
+                Id = 2,
+                Title = "The Story of Tomoda and Matsunaga",
+                Content = "Even the sharpness in his eyes that I had noticed in his photograph now looked like a symptom of his illness. They were the eyes of a brooding misanthrope or a man haunted by obsessive thoughts. Nothing in his appearance reminded me of Tomoda.",
+                CategoryId = 1,
+                PublicationDate = new DateTime(2025, 1, 16),
+                AuthorUserId = 3,
+                Approved = true,
+                HeaderImage = "https://img.bgstatic.com/multiLang/web/605120c4719cc92a226e9ac6f3049631.jpg"
+            },
+            new Post
+            {
+                Id = 3,
+                Title = "Behind the Prison",
+                Content = "Such precepts are too cruel, too cold. Rather than bow before them, how often have I cried out in anguish, wishing that I and the precepts could be united in a perfect, warm embrace!",
+                CategoryId = 1,
+                PublicationDate = new DateTime (2026, 5, 29),
+                AuthorUserId = 5,
+                Approved = false
+            }
+        });
+        modelBuilder.Entity<Comment>().HasData(new Comment[]
+        {
+            new Comment
+            {
+                Id = 1,
+                Subject = "Thats a lot of words...",
+                Content = "Too bad im not readin em",
+                AuthorUserId = 1,
+                CreationDate = new DateTime(2026,12,01),
+                PostId= 1
+            },
+            new Comment
+            {
+                Id = 2,
+                Subject = "Look at this Photograph",
+                Content = "Every time it makes me laugh",
+                AuthorUserId = 2,
+                CreationDate = new DateTime(2026,12,01),
+                PostId= 1
+            }
+        });
+
+        modelBuilder.Entity<Category>().HasData(new Category[]
+        {
+           new Category
+           {
+               Id = 1,
+               Name = "Quote"
+           },
+           new Category
+            {
+                Id = 2,
+                Name = "Ted Talk"
             }
         });
     }

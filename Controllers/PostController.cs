@@ -1,0 +1,117 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using System.Text;
+using Tabloid.Models;
+using Tabloid.Models.DTOs;
+using Tabloid.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace Tabloid.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+public class PostController : ControllerBase
+{
+    private TabloidDbContext _dbContext;
+
+    public PostController(TabloidDbContext context)
+    {
+        _dbContext = context;
+    }
+
+    [HttpGet]
+    public IActionResult GetAllPosts()
+    {
+        return Ok(_dbContext.Posts
+        .Include(p => p.AuthorUser)
+        .Where(p => p.Approved == true)
+        .Where(p => p.PublicationDate < DateTime.Now)
+        .OrderByDescending(p => p.PublicationDate)
+        .ToList());
+    }
+
+    [HttpGet("{id}")]
+    // [Authorize]
+    public IActionResult GetPostById(int id)
+    {
+        Post postToReturn = _dbContext.Posts
+        .Include(p => p.AuthorUser)
+            .ThenInclude(au => au.IdentityUser)
+        .Include(p => p.Category)
+        .Include(p => p.Tags)
+        .SingleOrDefault(p => p.Id == id);
+
+        if (postToReturn == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(new Post
+        {
+            Id = postToReturn.Id,
+            Title = postToReturn.Title,
+            HeaderImage = postToReturn.HeaderImage,
+            Content = postToReturn.Content,
+            CategoryId = postToReturn.CategoryId,
+            Category = postToReturn.Category,
+            Tags = postToReturn.Tags,
+            PublicationDate = postToReturn.PublicationDate,
+            AuthorUserId = postToReturn.AuthorUserId,
+            AuthorUser = new UserProfile
+            {
+                Id = postToReturn.AuthorUser.Id,
+                FirstName = postToReturn.AuthorUser.FirstName,
+                LastName = postToReturn.AuthorUser.LastName,
+                CreateDateTime = postToReturn.AuthorUser.CreateDateTime,
+                ImageLocation = postToReturn.AuthorUser.ImageLocation,
+                IdentityUserId = postToReturn.AuthorUser.IdentityUserId,
+                UserName = postToReturn.AuthorUser.IdentityUser.UserName
+            },
+            Approved = postToReturn.Approved
+        });
+    }
+
+    [HttpPut("{id}/approve")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult ApprovePost(int id)
+    {
+        Post post = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
+        if (post == null)
+        {
+            return NotFound();
+        }
+        post.Approved = true;
+        _dbContext.SaveChanges();
+        return NoContent();
+    }
+
+    [HttpDelete("{id}/tags")]
+    public IActionResult RemoveTags(int id, RemovePostTagsRequest request)
+    {
+        var post = _dbContext.Posts
+            .Include(p => p.Tags)
+            .SingleOrDefault(p => p.Id == id);
+
+        if (post == null)
+        {
+            return NotFound();
+        }
+
+        var tagsToRemove = post.Tags
+            .Where(tag => request.TagIds.Contains(tag.Id))
+            .ToList();
+
+        foreach (var tag in tagsToRemove)
+        {
+            post.Tags.Remove(tag);
+        }
+
+        _dbContext.SaveChanges();
+
+        return NoContent();
+    }
+}

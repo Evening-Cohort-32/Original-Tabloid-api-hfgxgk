@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 
 namespace Tabloid.Models;
+
 public class UserProfile
 {
     public int Id { get; set; }
@@ -44,4 +45,5 @@ public class UserProfile
             return $"{FirstName} {LastName}";
         }
     }
+    public bool IsActive { get; set; }
 }
