@@ -75,6 +75,20 @@ public class PostController : ControllerBase
         });
     }
 
+    [HttpPut("{id}/approve")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult ApprovePost(int id)
+    {
+        Post post = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
+        if (post == null)
+        {
+            return NotFound();
+        }
+        post.Approved = true;
+        _dbContext.SaveChanges();
+        return NoContent();
+    }
+
     [HttpPost("{id}/tags")]
     public IActionResult AddTags(int id, AddPostTagsRequest request)
     {
