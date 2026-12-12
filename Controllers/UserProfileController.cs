@@ -103,4 +103,24 @@ public class UserProfileController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpPut("{id}/Reactivate")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult ReactivateUserProfile(int id)
+    {
+        UserProfile userProfileToUpdate = _dbContext
+        .UserProfiles
+        .SingleOrDefault(up => up.Id == id);
+
+        if (userProfileToUpdate == null)
+        {
+            return NotFound();
+        }
+
+        userProfileToUpdate.IsActive = true;
+
+        _dbContext.SaveChanges();
+
+        return NoContent();
+    }
 };
