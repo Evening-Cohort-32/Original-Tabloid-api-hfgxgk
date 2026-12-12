@@ -94,6 +94,21 @@ public class CommentController : ControllerBase
         );
     }
 
+    [HttpGet("{id}/comment")]
+    [Authorize]
+    public IActionResult GetCommentById(int id)
+    {
+        Comment commentToReturn = _dbContext.Comments.SingleOrDefault(c => c.Id == id);
+        if (commentToReturn == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(commentToReturn);
+
+    }
+
+
     [HttpPut("{id}")]
     [Authorize]
     public IActionResult EditComment(int id, Comment comment)
