@@ -140,6 +140,7 @@ public class AuthController : ControllerBase
                 ImageLocation = registration.ImageLocation,
                 CreateDateTime = DateTime.Now,
                 IdentityUserId = user.Id,
+                IsActive = true
             });
             _dbContext.SaveChanges();
 
