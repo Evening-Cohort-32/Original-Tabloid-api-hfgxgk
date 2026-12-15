@@ -30,10 +30,10 @@ public class CommentController : ControllerBase
     {
         string identityUserId = User.FindFirstValue
         (ClaimTypes.NameIdentifier);
-        UserProfile initiatingEmployee = _dbContext.
+        UserProfile initiatingUser = _dbContext.
         UserProfiles.SingleOrDefault(up => up.IdentityUserId == identityUserId);
 
-        comment.AuthorUserId = initiatingEmployee.Id;
+        comment.AuthorUserId = initiatingUser.Id;
         comment.CreationDate = DateTime.Now;
         _dbContext.Comments.Add(comment);
         _dbContext.SaveChanges();

@@ -149,4 +149,31 @@ public class PostController : ControllerBase
 
         return NoContent();
     }
+
+
+    [HttpPost]
+    [Authorize]
+    public IActionResult createPost(Post post)
+    {
+        if (post.CategoryId == 0)
+        {
+            return BadRequest(new Dictionary<string, string[]>
+            {
+                {"Category",new[] {"Category is required."}}
+            });
+        }
+
+        string identityUserId = User.FindFirstValue
+        (ClaimTypes.NameIdentifier);
+        UserProfile initiatingUser = _dbContext.
+        UserProfiles.SingleOrDefault(up => up.IdentityUserId == identityUserId);
+
+        post.PublicationDate = DateTime.Now;
+        post.AuthorUserId = initiatingUser.Id;
+        post.Approved = true;
+
+        _dbContext.Posts.Add(post);
+        _dbContext.SaveChanges();
+        return Created($"/api/post/{post.Id}", post);
+    }
 }
