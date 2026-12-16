@@ -167,7 +167,7 @@ public class PostController : ControllerBase
 
     [HttpPost]
     [Authorize]
-    public IActionResult createPost(Post post)
+    public IActionResult CreatePost(Post post)
     {
         if (post.CategoryId == 0)
         {
@@ -189,5 +189,26 @@ public class PostController : ControllerBase
         _dbContext.Posts.Add(post);
         _dbContext.SaveChanges();
         return Created($"/api/post/{post.Id}", post);
+    }
+
+
+    [HttpPut("{id}")]
+    // [Authorize]
+    public IActionResult EditPost(int id, Post post)
+    {
+        Post postToEdit = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
+        if (postToEdit == null)
+        {
+            return NotFound();
+        }
+
+        postToEdit.Title = post.Title;
+        postToEdit.Content = post.Content;
+        postToEdit.Category = post.Category;
+        postToEdit.HeaderImage = post.HeaderImage;
+        postToEdit.PublicationDate = post.PublicationDate;
+
+        _dbContext.SaveChanges();
+        return NoContent();
     }
 }
