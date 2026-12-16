@@ -193,7 +193,7 @@ public class PostController : ControllerBase
 
 
     [HttpPut("{id}")]
-    // [Authorize]
+    [Authorize]
     public IActionResult EditPost(int id, Post post)
     {
         Post postToEdit = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
@@ -208,6 +208,21 @@ public class PostController : ControllerBase
         postToEdit.HeaderImage = post.HeaderImage;
         postToEdit.PublicationDate = post.PublicationDate;
 
+        _dbContext.SaveChanges();
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    [Authorize]
+    public IActionResult DeletePost(int id)
+    {
+        Post postToDelete = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
+        if (postToDelete == null)
+        {
+            return NotFound();
+        }
+
+        _dbContext.Remove(postToDelete);
         _dbContext.SaveChanges();
         return NoContent();
     }
