@@ -89,6 +89,20 @@ public class PostController : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("{id}/unapprove")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult UnapprovePost(int id)
+    {
+        Post post = _dbContext.Posts.SingleOrDefault(p => p.Id == id);
+        if (post == null)
+        {
+            return NotFound();
+        }
+        post.Approved = false;
+        _dbContext.SaveChanges();
+        return NoContent();
+    }
+
     [HttpPost("{id}/tags")]
     public IActionResult AddTags(int id, AddPostTagsRequest request)
     {
