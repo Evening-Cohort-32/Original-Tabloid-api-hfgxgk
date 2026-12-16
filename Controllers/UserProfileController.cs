@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography.X509Certificates;
 using Tabloid.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace Tabloid.Controllers;
 
@@ -123,4 +124,78 @@ public class UserProfileController : ControllerBase
 
         return NoContent();
     }
+
+    [HttpPut("{id}/ChangeToAdmin")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult ChangeToAdmin(int id)
+    {
+        string AdminId = _dbContext.Roles
+        .Where(r => r.Name == "Admin")
+        .Select(r => r.Id)
+        .SingleOrDefault();
+
+        string identityUserId = _dbContext
+        .UserProfiles
+        .Where(up => up.Id == id)
+        .Select(up => up.IdentityUser.Id)
+        .SingleOrDefault();
+
+        bool IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == identityUserId && ur.RoleId == AdminId);
+
+        if (IsAdmin)
+        {
+            return BadRequest("User is already an admin.");
+        }
+
+        else
+        {
+            _dbContext.UserRoles.Add(new IdentityUserRole<string>
+            {
+                UserId = identityUserId,
+                RoleId = AdminId
+            });
+            _dbContext.SaveChanges();
+
+            return Ok("User promoted to admin.");
+        }
+
+
+    }
+
+    [HttpPut("{id}/ChangeToAuthor")]
+    [Authorize(Roles = "Admin")]
+    public IActionResult ChangeToAuthor(int id)
+    {
+        string AdminId = _dbContext.Roles
+        .Where(r => r.Name == "Admin")
+        .Select(r => r.Id)
+        .SingleOrDefault();
+
+        string identityUserId = _dbContext
+        .UserProfiles
+        .Where(up => up.Id == id)
+        .Select(up => up.IdentityUser.Id)
+        .SingleOrDefault();
+
+        bool IsAdmin = _dbContext.UserRoles.Any(ur => ur.UserId == identityUserId && ur.RoleId == AdminId);
+
+        IdentityUserRole<string> userRoleEntry = _dbContext.UserRoles
+        .SingleOrDefault(ur => ur.UserId == identityUserId);
+
+        if (IsAdmin)
+        {
+            _dbContext.UserRoles.Remove(userRoleEntry);
+            _dbContext.SaveChanges();
+
+            return Ok();
+        }
+
+        else
+        {
+            return BadRequest("User is already an author.");
+        }
+
+
+    }
+
 };
